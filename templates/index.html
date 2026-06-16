@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BigQuery Release Notes Hub</title>
+    <meta name="description" content="Sleek dashboard to view, filter, and share Google Cloud BigQuery release updates.">
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <!-- FontAwesome for icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+    <div class="glow-bg"></div>
+    
+    <header class="app-header">
+        <div class="header-container">
+            <div class="logo">
+                <div class="logo-icon">
+                    <i class="fa-solid fa-database animate-pulse"></i>
+                </div>
+                <div class="logo-text">
+                    <h1>BigQuery</h1>
+                    <span>Release Notes Hub</span>
+                </div>
+            </div>
+            
+            <div class="actions">
+                <button id="refresh-btn" class="btn btn-primary" title="Refresh updates">
+                    <i id="refresh-icon" class="fa-solid fa-rotate"></i>
+                    <span>Refresh</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <main class="app-main">
+        <!-- Dashboard Summary & Stats -->
+        <section class="dashboard-stats">
+            <div class="stat-card">
+                <div class="stat-icon font-gradient-green"><i class="fa-solid fa-circle-check"></i></div>
+                <div class="stat-info">
+                    <span id="stat-features">0</span>
+                    <label>Features Added</label>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon font-gradient-blue"><i class="fa-solid fa-wrench"></i></div>
+                <div class="stat-info">
+                    <span id="stat-changes">0</span>
+                    <label>Changes & Fixes</label>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon font-gradient-orange"><i class="fa-solid fa-triangle-exclamation"></i></div>
+                <div class="stat-info">
+                    <span id="stat-deprecations">0</span>
+                    <label>Deprecations</label>
+                </div>
+            </div>
+        </section>
+
+        <!-- Controls (Filter & Search) -->
+        <section class="controls-panel">
+            <div class="search-box">
+                <i class="fa-solid fa-magnifying-glass search-icon"></i>
+                <input type="text" id="search-input" placeholder="Search updates (e.g. Gemini, SQL, partition)..." autocomplete="off">
+            </div>
+            
+            <div class="filter-tabs">
+                <button class="filter-tab active" data-type="all">All Updates</button>
+                <button class="filter-tab" data-type="feature"><span class="badge badge-feature"></span> Features</button>
+                <button class="filter-tab" data-type="change"><span class="badge badge-change"></span> Changes</button>
+                <button class="filter-tab" data-type="deprecation"><span class="badge badge-deprecation"></span> Deprecations</button>
+            </div>
+        </section>
+
+        <!-- Error/Loading states -->
+        <section id="loading-state" class="state-container hidden">
+            <div class="loading-spinner-large"></div>
+            <p>Fetching latest release notes from Google Cloud...</p>
+        </section>
+
+        <section id="error-state" class="state-container hidden">
+            <div class="error-icon"><i class="fa-solid fa-circle-xmark"></i></div>
+            <h3>Failed to load release notes</h3>
+            <p id="error-message">Unknown error occurred</p>
+            <button id="retry-btn" class="btn btn-secondary"><i class="fa-solid fa-rotate"></i> Try Again</button>
+        </section>
+
+        <section id="empty-state" class="state-container hidden">
+            <div class="empty-icon"><i class="fa-solid fa-box-open"></i></div>
+            <h3>No updates match your filters</h3>
+            <p>Try resetting your search query or choosing another tab</p>
+            <button id="reset-filters-btn" class="btn btn-secondary">Reset Filters</button>
+        </section>
+
+        <!-- Release Notes Feed -->
+        <section id="updates-feed" class="updates-feed">
+            <!-- Cards will be dynamically injected here -->
+        </section>
+    </main>
+
+    <!-- Tweet Composer Modal -->
+    <div id="tweet-modal" class="modal-overlay hidden">
+        <div class="modal-card">
+            <div class="modal-header">
+                <h3><i class="fa-brands fa-x-twitter"></i> Tweet Composer</h3>
+                <button id="close-modal-btn" class="modal-close"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <div class="modal-body">
+                <div class="update-preview-box">
+                    <span id="modal-update-date" class="preview-date">June 15, 2026</span>
+                    <span id="modal-update-tag" class="badge">Feature</span>
+                    <div id="modal-update-text" class="preview-text">
+                        Gemini Cloud Assist enables database SQL query optimization.
+                    </div>
+                </div>
+                
+                <div class="tweet-input-wrapper">
+                    <label for="tweet-textarea">Compose your post:</label>
+                    <textarea id="tweet-textarea" rows="5" maxlength="280" placeholder="What's happening?"></textarea>
+                    <div class="tweet-char-count">
+                        <span id="char-counter">0</span> / 280
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button id="cancel-tweet-btn" class="btn btn-secondary">Cancel</button>
+                <button id="publish-tweet-btn" class="btn btn-twitter">
+                    <i class="fa-brands fa-x-twitter"></i> Post to X
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="app-footer-bar">
+        <p>© 2026 BigQuery Release Notes Hub • Designed for Developers</p>
+    </footer>
+
+    <!-- Custom JS -->
+    <script src="{{ url_for('static', filename='js/app.js') }}"></script>
+</body>
+</html>
